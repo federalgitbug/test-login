@@ -1,0 +1,32 @@
+name: Backend auth tests (CI)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  backend-tests:
+    name: Run backend auth tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install backend dependencies
+        working-directory: ./login/backend
+        run: npm ci
+
+      - name: Run auth integration tests (in-memory MongoDB)
+        working-directory: ./login/backend
+        env:
+          USE_INMEM_DB: 'true'
+          PORT: '5001'
+        run: node test/auth_test.js
